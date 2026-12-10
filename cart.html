@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<!-- This website template was created by: Paulina Cardona, December 5, 2026 -->
+<html lang="en">
+    <head>
+        <title>Cart</title>
+        <meta charset="utf-8">
+        <link rel="stylesheet" href="css/styles.min.css">
+        <meta name="description" content="A Flower Portfolio created by Paulina, showing prices">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href="https://fonts.googleapis.com/css2?family=Elsie+Swash+Caps:wght@400;900&family=Roboto:ital,wdth,wght@0,83.4,100..900;1,83.4,100..900&display=swap" rel="stylesheet">
+
+        <link rel="shortcut icon" href="images/favicon.png">
+
+        <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
+
+        <link rel="apple-touch-icon" sizes="180x180" href="images/favicon.png">
+
+        <link rel="icon" sizes="192x192" href="images/favicon.png">
+
+        <style>
+
+            .cart-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 15px 0;
+                border-bottom: 1px solid #ddd;
+            }
+
+            .controls {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            button {
+                padding: 6px 12px;
+                cursor: pointer;
+                border: 1px solid #ccc;
+                background: #f8f8f8;
+                border-radius: 4px;
+            }
+
+            button:hover {
+                background: #e8e8e8;
+            }
+
+            .remove-btn {
+                background: #ffeded;
+                border-color: #f5c2c2;
+                color: crimson;
+            }
+
+            .summary {
+                margin-top: 20px;
+                text-align: right;
+                font-size: 1.2rem;
+            }
+
+            .checkout-form {
+                margin-top: 30px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            input {
+                padding: 10px;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+            }
+            
+            .submit-btn {
+                background: rgb(158, 221, 33);
+                color: white;
+                border: none;
+                padding: 12px;
+                font-size: 1rem;
+                margin-top: 10px;
+            }
+
+        </style>
+
+    </head>
+
+    <body>
+
+        <!-- Skip to Content Link -->
+        <a class="skip" href="#content">Skip to Content</a>
+
+        <div id="container">
+
+            <!-- Mobile Nav -->
+            <nav class="mobile-nav">
+
+                <div id="menu-links">
+
+                    <a href="index.html">Home</a>
+                    <a href="shop.html">Shop</a>
+                    <a href="cart.html">Cart</a>
+                    <a href="contact.html">Contact Us</a>
+
+                </div>
+
+                <a class="menu-icon" onclick="hamburger()">
+                    <div>&#9776;</div>
+                </a>
+
+            </nav>
+
+            <!-- Use the header area for the website name or logo -->
+            <header id="PC-logo">
+                <a href="index.html"><img src="images/PC.png" alt="Logo" width="280" height="189"></a>
+            </header>
+
+            <!-- Tablet, Desktop Nav --> 
+            <nav class="tablet-desktop">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="shop.html">Shop</a></li>
+                    <li><a href="cart.html">Cart</a></li>
+                    <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+            </nav>
+
+            <!-- Use the main area to add the main content of the webpage -->
+            <main id="content">
+
+                <h1>Shopping Cart</h1>
+
+                <!-- Cart Section -->
+                <div id="cart-items"></div>
+                <div class="summary">
+                    <strong>Total: $<span id="cart-total">0.00</span></strong>
+                </div>
+
+                <!-- Payment Form -->
+                <form class="checkout-form" onsubmit="handleCheckout(event)">
+                    <h2>Payment</h2>
+                    <input type="text" placeholder="Full Name" required>
+                    <input type="email" placeholder="Email Address" required>
+                    <button type="submit" class="submit-btn">Complete Purchase</button>
+                </form>
+                
+                <script>
+                    // Sample cart data
+                    let cart = [
+                        { id: 1, name: "Calendula", price: 1.25, quantity: 1 },
+                        { id: 2, name: "Waxflower", price: 1.18, quantity: 1 },
+                        { id: 3, name: "Snapdragons", price: 1.15, quantity: 1 },
+                        { id: 4, name: "Cornflower", price: 1.70, quantity: 1 },
+                        { id: 5, name: "Camellia", price: 1.50, quantity: 1 }
+                    ];
+
+                    function renderCart() {
+                        const container = document.getElementById("cart-items");
+                        const totalEl = document.getElementById("cart-total");
+                        container.innerHTML = "";
+                        let total = 0;
+
+                        if (cart.length === 0) {
+                        container.innerHTML = "<p>Your cart is empty.</p>";
+                        totalEl.textContent = "0.00";
+                        return;
+                        }
+
+                        cart.forEach(item => {
+                        total += item.price * item.quantity;
+
+                        const itemDiv = document.createElement("div");
+                        itemDiv.className = "cart-item";
+                        itemDiv.innerHTML = `
+                            <div>
+                                <strong>${item.name}</strong><br>
+                                <span>$${item.price.toFixed(2)} each</span>
+                            </div>
+
+                            <div class="controls">
+                                <button type="button" onclick="updateQuantity(${item.id}, -1)">-</button>
+                                <span>${item.quantity}</span>
+                                <button type="button" onclick="updateQuantity(${item.id}, 1)">+</button>
+                                <button type="button" class="remove-btn" onclick="removeItem(${item.id})">Remove</button>
+                            </div>
+                            `;
+                        container.appendChild(itemDiv);
+                        });
+
+                        totalEl.textContent = total.toFixed(2);
+                    }
+
+                    function updateQuantity(id, change) {
+                        const item = cart.find(product => product.id === id);
+                        if (!item) return;
+
+                        item.quantity += change;
+
+                        // Remove item if quantity drops to 0
+                        if (item.quantity <= 0) {
+                            removeItem(id);
+                        } else {
+                            renderCart();
+                        }
+
+                    }
+
+                    function removeItem(id) {
+                        cart = cart.filter(product => product.id !== id);
+                        renderCart();
+                    }
+
+                    function handleCheckout(event) {
+                        event.preventDefault();
+                        if (cart.length === 0) {
+                            alert("Please add at least one item before checking out.");
+                            return;
+                        }
+                        alert("Order placed! Total charged: $" + document.getElementById("cart-total").textContent);
+                    }
+
+                    // Initial render
+                    renderCart();
+
+                </script>
+        
+            </main>
+
+            <!-- Use the footer area to add webpage footer content --> 
+            <footer>
+                <p>&copy; Copyright 2026. All Rights Reserved.</p>
+                <p><a href="mailto:e3490518@student.dcccd.edu">e3490518@student.dcccd.edu</a></p>
+            </footer>
+
+        </div>
+    
+        <script src="scripts/script.js"></script>
+
+    </body>
+</html>

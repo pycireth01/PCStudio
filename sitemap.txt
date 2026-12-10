@@ -1,0 +1,4 @@
+http://www.exampledomain.com/index.html
+http://www.exampledomain.com/shop.html
+http://www.exampledomain.com/cart.html
+http://www.exampledomain.com/contact.html
